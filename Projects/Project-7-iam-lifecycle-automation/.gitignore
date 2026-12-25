@@ -1,0 +1,32 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfvars
+*.tfvars.json
+*.tfbackend
+*.tfplan
+*.plan
+tfplan
+crash*.log
+!terraform.tfvars.example
+
+# Credentials and private keys
+.aws/
+.ssh/
+.env
+.env.*
+*.pem
+*.key
+*.crt
+id_rsa
+id_ed25519
+
+# Local and generated files
+__pycache__/
+.local/
+ansible/inventory/hosts.ini
+*.retry
+audit/*.csv
+audit/*.html
