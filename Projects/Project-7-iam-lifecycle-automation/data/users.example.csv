@@ -1,0 +1,4 @@
+username,owner,group,status
+p7-admin01,platform-team,CloudAdmins,active
+p7-demo01,dev-team,Developers,active
+p7-demo02,audit-team,Auditors,inactive
