@@ -1,23 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-
 cd "$(dirname "$0")/.."
-
 stop() {
   echo "BLOCKED: $1" >&2
   exit 1
 }
-
 [[ $# == 1 && ( $1 == plan || $1 == apply ) ]] || stop "Use plan or apply"
-
 # Validate CSV before Terraform execution
 bash scripts/validate-users.sh data/users.csv || stop "CSV validation failed"
-
 # Private plan storage
 dir="$HOME/.p7-plans"
 plan="$dir/p7-main.tfplan"
-
 if [[ $1 == plan ]]; then
 
   mkdir -p "$dir"
