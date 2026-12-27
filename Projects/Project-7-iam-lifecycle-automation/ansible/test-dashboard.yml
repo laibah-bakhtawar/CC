@@ -1,0 +1,32 @@
+---
+- name: Preview the IAM audit dashboard
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+    audit_preview: true
+
+    audit_rows:
+      - username: demo-admin
+        group: CloudAdmins
+        create_date: "2026-01-15"
+
+      - username: demo-dev
+        group: Developers
+        create_date: "2026-01-16"
+
+      - username: demo-audit
+        group: Auditors
+        create_date: "2026-01-17"
+
+  tasks:
+
+    - name: Render sample data into a local HTML file
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/roles/audit_dashboard/templates/index.html.j2"
+        dest: "{{ playbook_dir }}/../audit/preview.html"
+        mode: "0600"

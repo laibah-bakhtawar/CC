@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <title>Project 7 | IAM Access Audit</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #142d46;
+      font: 16px system-ui;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 8vh auto;
+      padding: 20px;
+    }
+
+    header {
+      background: #12344d;
+      color: white;
+      padding: 26px;
+      border-radius: 14px 14px 0 0;
+    }
+
+    small {
+      color: #8de6dc;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      margin: 8px 0;
+      font-size: 28px;
+    }
+
+    strong {
+      color: #ffe19e;
+    }
+
+    section {
+      overflow: auto;
+      background: white;
+      border-radius: 0 0 14px 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 16px 22px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #dce9ef;
+    }
+
+    span {
+      background: #d9f5f1;
+      color: #075b55;
+      padding: 4px 10px;
+      border-radius: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+<main>
+  <header>
+    <small>PROJECT 7 / ACCESS REVIEW</small>
+
+    <h1>IAM Access Audit</h1>
+
+    {% if audit_preview | default(false) %}
+    <strong>Local preview with sample data</strong>
+    {% endif %}
+  </header>
+
+  <section>
+    <table aria-label="IAM group memberships">
+
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Group</th>
+          <th>Creation date</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+      {% for row in audit_rows %}
+        <tr>
+          <td>{{ row.username | e }}</td>
+          <td><span>{{ row.group | e }}</span></td>
+          <td>{{ row.create_date | e }}</td>
+        </tr>
+      {% endfor %}
+
+      </tbody>
+
+    </table>
+  </section>
+</main>
+
+</body>
+</html>

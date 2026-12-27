@@ -1,0 +1,68 @@
+---
+- name: Read the sanitized CSV from the controller
+  ansible.builtin.set_fact:
+    audit_lines: "{{ lookup('ansible.builtin.file', audit_csv).splitlines() }}"
+    audit_rows: []
+  no_log: true
+
+- name: Validate audit CSV structure
+  ansible.builtin.assert:
+    that:
+      - audit_lines | length > 1
+      - audit_lines[0] == 'username,group,create_date'
+      - (audit_lines[1:] | reject('match', audit_format) | list | length) == 0
+    fail_msg: "Invalid audit CSV. Run the verified export again."
+
+- name: Prepare dashboard rows
+  ansible.builtin.set_fact:
+    audit_rows: "{{ audit_rows + [dict(username=f[0], group=f[1], create_date=f[2])] }}"
+  vars:
+    f: "{{ item.split(',') }}"
+  loop: "{{ audit_lines[1:] }}"
+  no_log: true
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    cache_valid_time: 3600
+    policy_rc_d: 101
+- name: Create dashboard directory
+  ansible.builtin.file:
+    path: /var/www/p7-audit
+    state: directory
+    owner: root
+    group: www-data
+    mode: "0750"
+- name: Publish sanitized HTML
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/p7-audit/index.html
+    owner: root
+    group: www-data
+    mode: "0640"
+- name: Configure private Nginx dashboard
+  ansible.builtin.copy:
+    dest: /etc/nginx/sites-enabled/p7-audit
+    mode: "0644"
+    content: |
+      server {
+          listen 127.0.0.1:8080;
+          root /var/www/p7-audit;
+          index index.html;
+          add_header Cache-Control "no-store" always;
+      }
+  notify: Reload audit Nginx
+- name: Disable default site on dedicated instance
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload audit Nginx
+- name: Validate Nginx configuration
+  ansible.builtin.command: /usr/sbin/nginx -t
+  changed_when: false
+- name: Enable and start Nginx
+  ansible.builtin.service:
+    name: nginx
+    enabled: true
+    state: started
