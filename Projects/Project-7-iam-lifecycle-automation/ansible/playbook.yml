@@ -1,0 +1,8 @@
+---
+- name: Publish the Project 7 audit dashboard
+  hosts: audit_web
+  become: true
+  gather_facts: false
+
+  roles:
+    - audit_dashboard
